@@ -28,6 +28,7 @@ const Login = () => {
     try {
       const result = await Login(formData);
       const { data } = result;
+      console.log("result : ", result);
       alert(data.message);
       data.status && navigate("/Dashboard");
       return;

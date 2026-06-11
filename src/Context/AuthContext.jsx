@@ -17,18 +17,34 @@ export const AuthProvider = ({ children }) => {
     setUser(JSON.parse(localStorage.getItem("user") || null));
   }, []);
 
+  const getXsrfToken = () => {
+    const xsrfToken = decodeURIComponent(
+      document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("XSRF-TOKEN="))
+        ?.split("=")[1],
+    );
+    return xsrfToken;
+  };
+
   // LOGIN =>
   const Login = async (info) => {
     try {
+      await fetch(`http://localhost:8000/sanctum/csrf-cookie`, {
+        credentials: "include",
+      });
       const res = await fetch(`${Url}/login`, {
         method: "post",
         body: JSON.stringify(info),
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
+          "X-XSRF-TOKEN": getXsrfToken(),
         },
       });
       const data = await res.json();
+      console.log("res : ", res);
       if (!res.ok) {
         return {
           success: false,
@@ -37,8 +53,8 @@ export const AuthProvider = ({ children }) => {
         };
       }
       if (data.status) {
-        localStorage.setItem("user", JSON.stringify(data.data));
         setUser(data.data); // HNAYA GHADI NHAT L USER LI RJA3 LIYA MAN DATABASE
+        localStorage.setItem("user", JSON.stringify(data.data));
       }
       return {
         success: true,
@@ -56,12 +72,17 @@ export const AuthProvider = ({ children }) => {
   // REGISTER =>
   const Register = async (info) => {
     try {
+      await fetch(`http://localhost:8000/sanctum/csrf-cookie`, {
+        credentials: "include",
+      });
       const res = await fetch(`${Url}/register`, {
         method: "post",
         body: JSON.stringify(info),
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
+          "X-XSRF-TOKEN": getXsrfToken(),
         },
       });
       if (res.status == 422) {
@@ -85,9 +106,23 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const Logout = () => {
+  const Logout = async () => {
+    await fetch(`http://localhost:8000/sanctum/csrf-cookie`, {
+      credentials: "include",
+    });
+    const res = await fetch(`${Url}/logout`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "X-XSRF-TOKEN": getXsrfToken(),
+      },
+    });
+    const { message } = await res.json();
+    alert(message);
     localStorage.removeItem("user");
     window.location = "/";
+    return;
   };
 
   const value = { Login, Register, Logout, user };
