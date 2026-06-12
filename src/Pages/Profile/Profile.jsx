@@ -18,9 +18,15 @@ export default function Profile() {
         <div className="bg-white w-full max-w-md rounded-2xl shadow-xl border border-gray-100 overflow-hidden transition-all hover:shadow-2xl">
           {/* Top Decorative Banner */}
           <div className="h-32 bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center">
-            <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-md border-4 border-white text-2xl font-bold text-indigo-600 uppercase">
-              {user?.name ? user.name.slice(0, 2) : "U"}
-            </div>
+            {user?.image ? (
+              <div className="w-20 h-20 rounded-full overflow-hidden">
+                <img src={`http://localhost:8000/storage/${user?.image}`} />
+              </div>
+            ) : (
+              <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-md border-4 border-white text-2xl font-bold text-indigo-600 uppercase">
+                {user?.name ? user.name.slice(0, 2) : "U"}
+              </div>
+            )}
           </div>
 
           {/* User Info Body */}

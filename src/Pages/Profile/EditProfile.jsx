@@ -13,10 +13,36 @@ export default function EditProfile() {
 
   const [phoneNumber, setPhoneNumber] = useState();
   const [image, setImage] = useState();
+  const Url = import.meta.env.BASE_URL_API || "http://localhost:8000";
 
   const onchangeInfo = (e) => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
+  };
+
+  const handleBtnImage = async (e) => {
+    e.preventDefault();
+    const formdata = new FormData();
+    formdata.append("image", image);
+    const xsrfToken = decodeURIComponent(
+      document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("XSRF-TOKEN="))
+        ?.split("=")[1],
+    );
+    await fetch(`${Url}/sanctum/csrf-cookie`, {
+      credentials: "include",
+    });
+    const result = await fetch(`${Url}/api/addImage`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        "X-XSRF-TOKEN": xsrfToken,
+      },
+      body: formdata,
+    });
+    console.log(await result.json());
   };
 
   return (
@@ -35,10 +61,20 @@ export default function EditProfile() {
         <div className="flex flex-col sm:flex-row justify-between items-center bg-white p-6 rounded-2xl border border-gray-100 shadow-sm gap-6 w-full max-w-2xl">
           <div className="flex flex-col items-center sm:items-start gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-20 h-20 rounded-full bg-linear-to-tr from-gray-900 to-gray-700 text-white border-2 border-white shadow-md flex items-center justify-center text-xl font-bold uppercase tracking-wider select-none">
-                {user?.name ? user.name.slice(0, 2) : "U"}
-              </div>
-              <form className="flex flex-col gap-2">
+              {user?.image ? (
+                <div className="w-20 h-20 rounded-full overflow-hidden">
+                  <img
+                    className="w-full h-full object-cover"
+                    src={`http://localhost:8000/storage/${user?.image}`}
+                    alt={user?.name}
+                  />
+                </div>
+              ) : (
+                <div className="w-20 h-20 rounded-full bg-linear-to-tr from-gray-900 to-gray-700 text-white border-2 border-white shadow-md flex items-center justify-center text-xl font-bold uppercase tracking-wider select-none">
+                  {user?.name?.slice(0, 2)}
+                </div>
+              )}
+              <form className="flex flex-col gap-2" onSubmit={handleBtnImage}>
                 <label
                   htmlFor="image"
                   className="cursor-pointer inline-flex items-center justify-center px-4 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 font-medium text-xs rounded-xl shadow-sm transition-all duration-200 active:scale-95"

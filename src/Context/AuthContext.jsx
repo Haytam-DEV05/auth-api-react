@@ -8,13 +8,14 @@ export const UseAuth = () => {
 };
 
 export const AuthProvider = ({ children }) => {
-  const Url = import.meta.env.BASE_URL_API || "http://localhost:8000/api";
+  const Url = import.meta.env.BASE_URL_API || "http://localhost:8000";
 
   const [user, setUser] = useState(null);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     setUser(JSON.parse(localStorage.getItem("user") || null));
+    console.log(JSON.parse(localStorage.getItem("user")));
   }, []);
 
   const getXsrfToken = () => {
@@ -30,10 +31,10 @@ export const AuthProvider = ({ children }) => {
   // LOGIN =>
   const Login = async (info) => {
     try {
-      await fetch(`http://localhost:8000/sanctum/csrf-cookie`, {
+      await fetch(`${Url}/sanctum/csrf-cookie`, {
         credentials: "include",
       });
-      const res = await fetch(`${Url}/login`, {
+      const res = await fetch(`${Url}/api/login`, {
         method: "post",
         body: JSON.stringify(info),
         credentials: "include",
@@ -72,10 +73,10 @@ export const AuthProvider = ({ children }) => {
   // REGISTER =>
   const Register = async (info) => {
     try {
-      await fetch(`http://localhost:8000/sanctum/csrf-cookie`, {
+      await fetch(`${Url}/sanctum/csrf-cookie`, {
         credentials: "include",
       });
-      const res = await fetch(`${Url}/register`, {
+      const res = await fetch(`${Url}/api/register`, {
         method: "post",
         body: JSON.stringify(info),
         credentials: "include",
@@ -107,10 +108,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const Logout = async () => {
-    await fetch(`http://localhost:8000/sanctum/csrf-cookie`, {
+    await fetch(`${Url}/sanctum/csrf-cookie`, {
       credentials: "include",
     });
-    const res = await fetch(`${Url}/logout`, {
+    const res = await fetch(`${Url}/api/logout`, {
       method: "POST",
       credentials: "include",
       headers: {
